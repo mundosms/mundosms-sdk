@@ -50,7 +50,7 @@
 // Una redirección (3xx) no se sigue nunca: es un *[Error] (la API no redirige). Un 2xx que no es JSON (el HTML de un proxy
 // o de un portal cautivo) también es un error; los ficheros que da la API (audio, imagen, PDF) vuelven por su Content-Type.
 //
-// Los avisos que te mandamos (callback_url y webhooks de WhatsApp) se comprueban con [VerifyWebhook].
+// Los avisos que te mandamos (callback_url y webhooks: llamadas y WhatsApp) se comprueban con [VerifyWebhook].
 package mundosms
 
 import (
@@ -79,7 +79,7 @@ import (
 
 const (
 	// Version es la versión del SDK (va en la cabecera User-Agent).
-	Version = "2.1.1"
+	Version = "2.1.2"
 	// DefaultBaseURL es la dirección de la API.
 	DefaultBaseURL = "https://api.mundosms.es/v3"
 	// WebhookTolerance es lo más que puede alejarse de tu hora la «t» de la firma de un aviso.
@@ -1053,8 +1053,9 @@ func unescape(s string) string {
 	})
 }
 
-// VerifyWebhook dice si un aviso que te llega (callback_url o webhook de WhatsApp) es nuestro y nadie lo ha tocado, con 5
-// minutos de tolerancia ([VerifyWebhookWithTolerance] para otra). secret: el de «API y Soporte → Webhooks» (whsec_…);
+// VerifyWebhook dice si un aviso que te llega (de callback_url o de un webhook) es nuestro y nadie lo ha tocado, con 5
+// minutos de tolerancia ([VerifyWebhookWithTolerance] para otra). secret: el de tu cuenta en los de callback_url
+// (sms.*, numcheck.*, campaign.*) y el whsec_… del webhook en los demás (elígelo por X-MundoSMS-Event);
 // header: la cabecera X-MundoSMS-Signature (r.Header.Get("X-MundoSMS-Signature")); body: el cuerpo TAL CUAL llegó
 // (io.ReadAll(r.Body)), sin volver a serializar el JSON. Una cabecera que falta o está mal formada da false.
 func VerifyWebhook(secret, header string, body []byte) bool {

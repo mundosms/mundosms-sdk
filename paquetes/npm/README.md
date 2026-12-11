@@ -57,7 +57,8 @@ main().catch((e) => { console.error(e); process.exitCode = 1; });
   clave durante hasta 180 s, sin contar en `retries`. Si sigue en marcha, el error trae la clave en `idempotencyKey`:
   repítelo más tarde con ella.
 - `MundoSMS.verifyWebhook(secret, header, body)` comprueba la cabecera `X-MundoSMS-Signature` de un aviso que te llega (de
-  `callback_url` o un webhook de WhatsApp), con el cuerpo tal cual llegó (un `Buffer`): `true` o `false`.
+  `callback_url` o de un webhook), con el cuerpo tal cual llegó (un `Buffer`): `true` o `false`. El secreto es el de tu cuenta
+  en los de `callback_url` y el `whsec_…` del webhook en los demás: elígelo por la cabecera `X-MundoSMS-Event`.
 - Opciones, en el tercer argumento del constructor: `{ baseUrl, retries, timeout }` (por defecto
   `https://api.mundosms.es/v3`, `3` y `60` s). Una opción que no existe, o un valor que no vale, da un `TypeError`.
 - Una redirección no se sigue nunca (llevaría tu firma y tus datos a otro servidor): es un `MundoSMSError`. Un 2xx que no es

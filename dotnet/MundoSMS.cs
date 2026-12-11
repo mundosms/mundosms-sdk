@@ -32,7 +32,7 @@
 // portal cautivo) también es un error; los ficheros que da la API (audio, imagen, PDF) vuelven por su Content-Type.
 // Los objetos se mandan con sus nombres de JSON: los de [JsonPropertyName], [JsonProperty] o [DataMember(Name)] y, sin
 // atributo, en snake_case (ClientId → client_id); un objeto anónimo (new { client_id = … }), tal cual.
-// Los avisos que te mandamos (callback_url y webhooks de WhatsApp) se comprueban con MundoSMSClient.VerifyWebhook().
+// Los avisos que te mandamos (callback_url y webhooks: llamadas y WhatsApp) se comprueban con MundoSMSClient.VerifyWebhook().
 #if NETCOREAPP3_0_OR_GREATER || NETSTANDARD2_1_OR_GREATER
 #nullable disable
 #endif
@@ -206,7 +206,7 @@ namespace MundoSMS
     public class MundoSMSClient
     {
         /// <summary>La versión del SDK.</summary>
-        public const string Version = "2.1.1";
+        public const string Version = "2.1.2";
 
         /// <summary>Los segundos que puede alejarse de tu hora la «t» de la firma de un aviso, si no dices otra cosa.</summary>
         public const long WebhookTolerance = 300;
@@ -831,12 +831,13 @@ namespace MundoSMS
         }
 
         /// <summary>
-        /// true si un aviso que te llega (<c>callback_url</c> o webhook de WhatsApp) es nuestro y nadie lo ha tocado: la cabecera
+        /// true si un aviso que te llega (de <c>callback_url</c> o de un webhook) es nuestro y nadie lo ha tocado: la cabecera
         /// <c>X-MundoSMS-Signature: t=&lt;segundos&gt;,v1=&lt;firma&gt;</c>, con <c>v1</c> = HMAC-SHA256 en hexadecimal, con tu
         /// secreto, de <c>t + "." + cuerpo</c>, y <c>t</c> a no más de <paramref name="tolerance"/> segundos de tu hora. Compara
         /// en tiempo constante. Una cabecera que falta o está mal formada da false, sin excepción.
         /// </summary>
-        /// <param name="secret">el de «API y Soporte → Webhooks» (whsec_…)</param>
+        /// <param name="secret">el de tu cuenta en los de <c>callback_url</c> (sms.*, numcheck.*, campaign.*) y el whsec_…
+        /// del webhook en los demás (elígelo por X-MundoSMS-Event)</param>
         /// <param name="header">la cabecera X-MundoSMS-Signature</param>
         /// <param name="body">el cuerpo TAL CUAL llegó, en bytes (sin volver a serializar el JSON)</param>
         /// <param name="tolerance">los segundos que puede alejarse «t» de tu hora (300)</param>

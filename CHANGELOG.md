@@ -1,5 +1,16 @@
 # Cambios
 
+## v2.1.2
+
+Solo cambia la documentación: el código hace exactamente lo mismo que en la 2.1.1.
+
+- **Qué secreto usar al comprobar un aviso.** Los avisos de `callback_url` (`sms.*`, `numcheck.*` y `campaign.*`) van
+  firmados con el secreto de tu cuenta («Avisos de SMS, NumCheck y VozPush» en **API y Soporte → Webhooks**). Los de un
+  webhook (`call.*`, los de WhatsApp y el `test` de «Probar») van firmados con el `whsec_…` de ese webhook. Si los dos
+  llegan a la misma URL, elige el secreto por la cabecera `X-MundoSMS-Event` antes de llamar a `verifyWebhook`. El README
+  y los comentarios de los siete clientes ya lo explican así.
+- PHP necesita también la extensión json, como siempre; ahora el README lo dice.
+
 ## v2.1.1
 
 - **PHP: funciona desde PHP 7.0.** Hasta la 2.1.0 pedía PHP 7.4 y, por debajo de 7.3, fallaba en cuanto un `POST`

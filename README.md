@@ -571,10 +571,19 @@ redirecciones no se siguen igualmente. En C#, el tercer argumento del constructo
 
 ## Comprobar los avisos que te llegan
 
-Los avisos que te mandamos a tu URL (los de `callback_url` en SMS, VozPush y NumCheck, y los webhooks de WhatsApp) llevan
-la cabecera `X-MundoSMS-Signature: t=<segundos>,v1=<firma>`. Con ella sabes que el aviso es nuestro y que nadie lo ha
-tocado. El secreto está en el panel, en **API y Soporte → Webhooks** (`whsec_…`); en WhatsApp, el que te dimos al guardar
-el destino del número.
+Los avisos que te mandamos a tu URL (los de `callback_url` en SMS, VozPush y NumCheck, y los de un webhook: llamadas y
+WhatsApp) llevan la cabecera `X-MundoSMS-Signature: t=<segundos>,v1=<firma>`. Con ella sabes que el aviso es nuestro y que
+nadie lo ha tocado. Van firmados con uno de dos secretos:
+
+- los de `callback_url` (`sms.*`, `numcheck.*` y `campaign.*`), con el **secreto de tu cuenta**: en el panel, en **API y
+  Soporte → Webhooks**, «Avisos de SMS, NumCheck y VozPush»;
+- los de un webhook (`call.*`, los de WhatsApp y el `test` de «Probar»), con el **secreto de ese webhook** (`whsec_…`): el
+  que te dio `POST /v3/webhooks`, o el panel al crearlo.
+
+Si los dos llegan a la misma URL, elige el secreto por la cabecera `X-MundoSMS-Event` antes de comprobar la firma: con uno
+solo para todo, la mitad no pasa. Y para cambiar un secreto sin rechazar ningún aviso, acepta durante el cambio el nuevo y
+el de antes. Cómo hacer las dos cosas, con receptores completos en PHP, Python y Node.js:
+[Firma de los avisos](https://www.mundosms.es/api-v3#firma-de-los-avisos).
 
 Cada SDK lo comprueba con una función: `MundoSMS::verifyWebhook` (PHP), `MundoSMS.verify_webhook` (Python),
 `MundoSMS.verifyWebhook` (Node.js y Java), `MundoSMSClient.VerifyWebhook` (C#), `mundosms.VerifyWebhook` (Go) y

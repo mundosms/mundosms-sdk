@@ -201,11 +201,12 @@ export declare class MundoSMS {
   request<T = any>(method: string, path: string, data?: RequestBody | QueryParams | null, options?: RequestOptions | null): Promise<Result<T>>;
 
   /**
-   * `true` si un aviso que te llega (`callback_url` o webhook de WhatsApp) es nuestro y nadie lo ha tocado: comprueba la
+   * `true` si un aviso que te llega (de `callback_url` o de un webhook) es nuestro y nadie lo ha tocado: comprueba la
    * cabecera `X-MundoSMS-Signature` (`t=<segundos>,v1=<firma>`) con tu secreto, en tiempo constante, y que `t` no se aleje de
    * tu hora más de `tolerance` segundos (300). Una cabecera que falta o está mal formada da `false`, sin excepción; un cuerpo
    * que no es crudo (un objeto ya decodificado), un `TypeError`.
-   * @param secret    el de «API y Soporte → Webhooks» (whsec_…)
+   * @param secret    el de tu cuenta en los de `callback_url` (sms.*, numcheck.*, campaign.*) y el `whsec_…` del webhook en
+   *                  los demás (elígelo por la cabecera `X-MundoSMS-Event`)
    * @param header    la cabecera X-MundoSMS-Signature
    * @param body      el cuerpo TAL CUAL llegó, sin volver a serializar el JSON (en Express, `express.raw({ type: "application/json" })`)
    * @param tolerance los segundos que puede alejarse `t` de tu hora (300)

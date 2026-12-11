@@ -49,7 +49,8 @@ except MundoSMSError as e:
   devuelve la respuesta guardada de la primera vez, trae `"idempotent_replayed": True`. Un `409` `request_in_progress` (la
   primera con esa clave aún se está haciendo) se repite con la misma clave hasta 180 segundos.
 - `MundoSMS.verify_webhook(secret, header, body)` comprueba la cabecera `X-MundoSMS-Signature` de un aviso que te llega
-  (de `callback_url` o un webhook de WhatsApp), con el cuerpo tal cual llegó (`bytes`): `True` o `False`.
+  (de `callback_url` o de un webhook), con el cuerpo tal cual llegó (`bytes`): `True` o `False`. El secreto es el de tu
+  cuenta en los de `callback_url` y el `whsec_…` del webhook en los demás: elígelo por la cabecera `X-MundoSMS-Event`.
 - Opciones, con nombre: `MundoSMS(token, private_key, base_url=…, retries=3, timeout=60)`. Un valor que no vale es un
   `ValueError`.
 - Una redirección no se sigue nunca (llevaría tu token y tu firma a otro servidor): es un `MundoSMSError`. Un 2xx que no es

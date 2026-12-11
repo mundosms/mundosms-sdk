@@ -30,7 +30,7 @@ como éxito, con data["changed"] False.
 Una redirección (3xx) no se sigue nunca: es un MundoSMSError (la API no redirige, y seguirla llevaría tu token y tu firma a
 otro servidor). Un 2xx que no es JSON (el HTML de un proxy o de un portal cautivo) también es un error; los ficheros que da
 la API (audio, imagen, PDF) vuelven por su Content-Type.
-Los avisos que te mandamos (callback_url y webhooks de WhatsApp) se comprueban con MundoSMS.verify_webhook().
+Los avisos que te mandamos (callback_url y webhooks: llamadas y WhatsApp) se comprueban con MundoSMS.verify_webhook().
 """
 import base64
 import hashlib
@@ -47,7 +47,7 @@ import urllib.parse
 import urllib.request
 from email.utils import parsedate_to_datetime
 
-__version__ = "2.1.1"
+__version__ = "2.1.2"
 MAX_RETRY_WAIT = 60      # segundos: lo más que se espera antes de un reintento, aunque Retry-After pida más
 IN_PROGRESS_WAIT = 180   # segundos: lo más que se espera, con la misma Idempotency-Key, a un POST que sigue en marcha (409 request_in_progress)
 IN_PROGRESS_STEP = 15    # segundos: lo más que se espera entre dos intentos de ese POST si la API no manda Retry-After
@@ -256,8 +256,9 @@ class MundoSMS:
 
     @staticmethod
     def verify_webhook(secret, header, body, tolerance=WEBHOOK_TOLERANCE):
-        """True si un aviso que te llega (callback_url o webhook de WhatsApp) es nuestro y nadie lo ha tocado.
-        secret: el de «API y Soporte → Webhooks» (whsec_…); header: X-MundoSMS-Signature; body: el cuerpo TAL CUAL llegó
+        """True si un aviso que te llega (de callback_url o de un webhook) es nuestro y nadie lo ha tocado.
+        secret: el de tu cuenta en los de callback_url (sms.*, numcheck.*, campaign.*) y el whsec_… del webhook en los
+        demás (elígelo por X-MundoSMS-Event); header: X-MundoSMS-Signature; body: el cuerpo TAL CUAL llegó
         (bytes, o str en UTF-8), sin volver a serializar el JSON; tolerance: los segundos que puede alejarse «t» de tu hora.
         Una cabecera que falta o está mal formada da False, sin excepción."""
         if isinstance(secret, (bytes, bytearray)):

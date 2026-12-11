@@ -32,7 +32,7 @@
 # Una redirección (3xx) no se sigue nunca: es un MundoSMS::Error (la API no redirige). Un 2xx que no es JSON (el HTML de un
 # proxy o de un portal cautivo) también es un error; los ficheros que da la API (audio, imagen, PDF) vuelven por su
 # Content-Type.
-# Los avisos que te mandamos (callback_url y webhooks de WhatsApp) se comprueban con MundoSMS.verify_webhook.
+# Los avisos que te mandamos (callback_url y webhooks: llamadas y WhatsApp) se comprueban con MundoSMS.verify_webhook.
 
 require "json"
 require "net/http"
@@ -43,7 +43,7 @@ require "timeout"
 require "uri"
 
 module MundoSMS
-  VERSION = "2.1.1"
+  VERSION = "2.1.2"
   DEFAULT_BASE_URL = "https://api.mundosms.es/v3"
   MAX_RETRY_WAIT = 60      # segundos: lo más que se espera antes de un reintento, aunque Retry-After pida más
   IN_PROGRESS_WAIT = 180   # segundos: lo más que se espera, con la misma Idempotency-Key, a un POST que sigue en marcha (409 request_in_progress)
@@ -88,8 +88,9 @@ module MundoSMS
     end
   end
 
-  # true si un aviso que te llega (callback_url o webhook de WhatsApp) es nuestro y nadie lo ha tocado.
-  # secret: el de «API y Soporte → Webhooks» (whsec_…); header: X-MundoSMS-Signature; body: el cuerpo TAL CUAL llegó (en
+  # true si un aviso que te llega (de callback_url o de un webhook) es nuestro y nadie lo ha tocado.
+  # secret: el de tu cuenta en los de callback_url (sms.*, numcheck.*, campaign.*) y el whsec_… del webhook en los demás
+  # (elígelo por X-MundoSMS-Event); header: X-MundoSMS-Signature; body: el cuerpo TAL CUAL llegó (en
   # Rails, request.raw_post; en Rack, request.body.read), sin volver a serializar el JSON; tolerance: los segundos que puede
   # alejarse «t» de tu hora. Una cabecera que falta o está mal formada da false, sin excepción.
   def self.verify_webhook(secret, header, body, tolerance: WEBHOOK_TOLERANCE)

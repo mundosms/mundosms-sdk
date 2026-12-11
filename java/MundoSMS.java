@@ -97,7 +97,7 @@ import javax.crypto.spec.SecretKeySpec;
  * de un proxy o de un portal cautivo) también es un error; los ficheros que da la API (audio, imagen, PDF) vuelven por su
  * Content-Type.
  *
- * <p>Los avisos que te mandamos (callback_url y webhooks de WhatsApp) se comprueban con
+ * <p>Los avisos que te mandamos (callback_url y webhooks: llamadas y WhatsApp) se comprueban con
  * {@link #verifyWebhook(String, String, byte[])}.
  *
  * <p>PATCH sale como POST con la cabecera {@code X-HTTP-Method-Override: PATCH} (HttpURLConnection no sabe mandar PATCH),
@@ -106,7 +106,7 @@ import javax.crypto.spec.SecretKeySpec;
 public class MundoSMS {
 
     /** La versión de este cliente: va también en el User-Agent. */
-    public static final String VERSION = "2.1.1";
+    public static final String VERSION = "2.1.2";
 
     /** Los segundos que puede alejarse de tu hora la «t» de la firma de un aviso, si no dices otra cosa. */
     public static final long WEBHOOK_TOLERANCE = 300;
@@ -704,10 +704,10 @@ public class MundoSMS {
     // -------------------------------------------------------------------------------------------------------------- avisos
 
     /**
-     * Si un aviso que te llega (callback_url o webhook de WhatsApp) es nuestro y nadie lo ha tocado, con la tolerancia de
+     * Si un aviso que te llega (de callback_url o de un webhook) es nuestro y nadie lo ha tocado, con la tolerancia de
      * 300 s. Ver {@link #verifyWebhook(String, String, byte[], long)}.
      *
-     * @param secret el de «API y Soporte → Webhooks» (whsec_…)
+     * @param secret el de tu cuenta en los de callback_url y el whsec_… del webhook en los demás (elígelo por X-MundoSMS-Event)
      * @param header la cabecera X-MundoSMS-Signature
      * @param body   el cuerpo TAL CUAL llegó, en bytes
      * @return {@code true} si la firma es buena y reciente
@@ -719,7 +719,7 @@ public class MundoSMS {
     /**
      * Como {@link #verifyWebhook(String, String, byte[])}, con el cuerpo como texto (se firma en UTF-8).
      *
-     * @param secret el de «API y Soporte → Webhooks» (whsec_…)
+     * @param secret el de tu cuenta en los de callback_url y el whsec_… del webhook en los demás (elígelo por X-MundoSMS-Event)
      * @param header la cabecera X-MundoSMS-Signature
      * @param body   el cuerpo TAL CUAL llegó, sin volver a serializar el JSON
      * @return {@code true} si la firma es buena y reciente
@@ -731,7 +731,7 @@ public class MundoSMS {
     /**
      * Como {@link #verifyWebhook(String, String, byte[], long)}, con el cuerpo como texto (se firma en UTF-8).
      *
-     * @param secret    el de «API y Soporte → Webhooks» (whsec_…)
+     * @param secret    el de tu cuenta en los de callback_url y el whsec_… del webhook en los demás (elígelo por X-MundoSMS-Event)
      * @param header    la cabecera X-MundoSMS-Signature
      * @param body      el cuerpo TAL CUAL llegó, sin volver a serializar el JSON
      * @param tolerance los segundos que puede alejarse «t» de tu hora
@@ -742,12 +742,12 @@ public class MundoSMS {
     }
 
     /**
-     * Si un aviso que te llega (callback_url o webhook de WhatsApp) es nuestro y nadie lo ha tocado: la cabecera
+     * Si un aviso que te llega (de callback_url o de un webhook) es nuestro y nadie lo ha tocado: la cabecera
      * {@code X-MundoSMS-Signature: t=<segundos>,v1=<firma>}, con {@code v1} = HMAC-SHA256 en hexadecimal, con tu secreto, de
      * {@code t + "." + body}, y {@code t} a no más de {@code tolerance} segundos de tu hora. Compara en tiempo constante.
      * Una cabecera que falta o está mal formada da {@code false}, sin excepción.
      *
-     * @param secret    el de «API y Soporte → Webhooks» (whsec_…)
+     * @param secret    el de tu cuenta en los de callback_url y el whsec_… del webhook en los demás (elígelo por X-MundoSMS-Event)
      * @param header    la cabecera X-MundoSMS-Signature
      * @param body      el cuerpo TAL CUAL llegó, en bytes (sin volver a serializar el JSON)
      * @param tolerance los segundos que puede alejarse «t» de tu hora

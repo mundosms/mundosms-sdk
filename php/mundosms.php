@@ -31,7 +31,7 @@
  * Una redirección (3xx) no se sigue nunca: es un MundoSMSError (la API no redirige). Un 2xx que no es JSON (el HTML de un
  * proxy o de un portal cautivo) también es un error; los ficheros que da la API (audio, imagen, PDF) vuelven por su
  * Content-Type.
- * Los avisos que te mandamos (callback_url y webhooks de WhatsApp) se comprueban con MundoSMS::verifyWebhook().
+ * Los avisos que te mandamos (callback_url y webhooks: llamadas y WhatsApp) se comprueban con MundoSMS::verifyWebhook().
  */
 
 class MundoSMSError extends Exception
@@ -67,7 +67,7 @@ class MundoSMSError extends Exception
 
 class MundoSMS
 {
-    const VERSION = "2.1.1";
+    const VERSION = "2.1.2";
     const MAX_RETRY_WAIT = 60;      // segundos: lo más que se espera antes de un reintento, aunque Retry-After pida más
     const IN_PROGRESS_WAIT = 180;   // segundos: lo más que se espera, con la misma Idempotency-Key, a un POST que sigue en marcha (409 request_in_progress)
     const IN_PROGRESS_STEP = 15;    // segundos: lo más que se espera entre dos intentos de ese POST si la API no manda Retry-After
@@ -328,8 +328,9 @@ class MundoSMS
     }
 
     /**
-     * true si un aviso que te llega (callback_url o webhook de WhatsApp) es nuestro y nadie lo ha tocado.
-     * @param string $secret     el de «API y Soporte → Webhooks» (whsec_…)
+     * true si un aviso que te llega (de callback_url o de un webhook) es nuestro y nadie lo ha tocado.
+     * @param string $secret     el de tu cuenta en los de callback_url (sms.*, numcheck.*, campaign.*) y el whsec_… del
+     *                           webhook en los demás (elígelo por X-MundoSMS-Event)
      * @param string $header     X-MundoSMS-Signature ($_SERVER["HTTP_X_MUNDOSMS_SIGNATURE"] ?? "")
      * @param string $body       el cuerpo TAL CUAL llegó (file_get_contents("php://input")), sin volver a serializar el JSON
      * @param int    $tolerance  los segundos que puede alejarse «t» de tu hora (300)
